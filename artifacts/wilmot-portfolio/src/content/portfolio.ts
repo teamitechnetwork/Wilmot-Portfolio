@@ -13,7 +13,7 @@ export const profile = {
   objective:
     'To contribute community development, ICT consultancy, programme management and communication expertise to organisations working toward sustainable human development. Areas of contribution include data analysis, stakeholder engagement, capacity building, strategic communication and financial management, with a focus on evidence-based decisions, good governance and inclusive participation.',
   contact: {
-    email: 'kerkulahwilmot492@gmail.com',
+    email: 'founder@itechnetworkadrica.com',
     phones: ['+231 555 770 641', '+231 776 836 689'],
   },
 };

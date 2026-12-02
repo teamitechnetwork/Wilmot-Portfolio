@@ -1,3 +1,6 @@
+import { useEffect, useState } from 'react';
+import { CalendarDays, Moon, Sun } from 'lucide-react';
+
 import {
   affiliations,
   achievements,
@@ -21,8 +24,7 @@ const navigation = [
   { label: 'Experience', href: '#experience' },
   { label: 'Education', href: '#education' },
   { label: 'Skills', href: '#skills' },
-  { label: 'Training', href: '#certifications' },
-  { label: 'Service', href: '#impact' },
+  { label: 'Impact', href: '#impact' },
 ];
 
 function SectionIntro({
@@ -44,11 +46,94 @@ function SectionIntro({
 }
 
 function PortfolioSite() {
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    if (typeof window === 'undefined') return 'dark';
+
+    try {
+      return window.localStorage.getItem('wilmot-portfolio-theme') === 'light'
+        ? 'light'
+        : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme === 'dark' ? '#09272b' : '#f5f8f6');
+
+    try {
+      window.localStorage.setItem('wilmot-portfolio-theme', theme);
+    } catch {
+      // The theme still works for this visit when storage is unavailable.
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !('IntersectionObserver' in window)
+    ) {
+      return;
+    }
+
+    const selectors = [
+      '.section-intro',
+      '.experience-item',
+      '.education-item',
+      '.credential-item',
+      '.competency-group',
+      '.digital-skill-group',
+      '.achievement-list li',
+      '.affiliation-list li',
+      '.value-item',
+    ];
+    const targets = document.querySelectorAll<HTMLElement>(
+      selectors.map((selector) => `.cv-portfolio ${selector}`).join(','),
+    );
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -32px 0px' },
+    );
+
+    targets.forEach((target, index) => {
+      target.classList.add('motion-reveal');
+      target.style.setProperty('--reveal-delay', `${(index % 4) * 55}ms`);
+      observer.observe(target);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="cv-portfolio" id="top">
+    <div className="cv-portfolio" id="top" data-theme={theme}>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
+
+      <aside className="availability-strip" aria-label="Employment availability">
+        <div className="container availability-strip-inner">
+          <p className="availability-strip-label">
+            <span className="availability-dot" aria-hidden="true" />
+            Open to work
+          </p>
+          <p className="availability-strip-copy">
+            Available immediately · On-site, remote, hybrid and field-based
+          </p>
+          <a href="#contact" className="availability-strip-link">
+            Let’s talk <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </aside>
 
       <header className="site-header">
         <div className="container header-inner">
@@ -66,16 +151,50 @@ function PortfolioSite() {
             <summary>Menu</summary>
             <nav aria-label="Mobile navigation">
               {navigation.map((item) => (
-                <a key={item.href} href={item.href} onClick={(event) => event.currentTarget.closest('details')?.removeAttribute('open')}>
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={(event) =>
+                    event.currentTarget.closest('details')?.removeAttribute('open')
+                  }
+                >
                   {item.label}
                 </a>
               ))}
-              <a href="#contact" onClick={(event) => event.currentTarget.closest('details')?.removeAttribute('open')}>Contact</a>
+              <a
+                href="#contact"
+                onClick={(event) =>
+                  event.currentTarget.closest('details')?.removeAttribute('open')
+                }
+              >
+                Contact
+              </a>
             </nav>
           </details>
-          <a className="header-contact" href="#contact">
-            Contact
-          </a>
+          <div className="header-actions">
+            <button
+              className="theme-toggle"
+              type="button"
+              onClick={() =>
+                setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
+              }
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              aria-pressed={theme === 'light'}
+              title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            >
+              {theme === 'dark' ? (
+                <Sun size={16} aria-hidden="true" />
+              ) : (
+                <Moon size={16} aria-hidden="true" />
+              )}
+              <span className="theme-toggle-label">
+                {theme === 'dark' ? 'Light' : 'Dark'}
+              </span>
+            </button>
+            <a className="header-contact" href="#contact">
+              Contact
+            </a>
+          </div>
         </div>
       </header>
 
@@ -92,14 +211,17 @@ function PortfolioSite() {
               </h1>
               <p className="founder-line">Founder of iTech Network Africa</p>
               <p className="hero-headline">
-                <span className="headline-muted">Community development leader,</span>
+                <span className="headline-muted">Community development leader.</span>
                 <span className="headline-bright">
-                  <span className="headline-gradient"> programme manager and ICT consultant</span>; studying data science and analytics.
+                  <span className="headline-gradient">
+                    Programme manager &amp; ICT consultant.
+                  </span>
                 </span>
               </p>
               <p className="hero-summary">
                 More than five years of experience across community development, ICT,
-                education, communications and programme leadership.
+                education, communications and programme leadership. Currently studying
+                data science and analytics.
               </p>
               <div className="hero-actions">
                 <a className="button button-primary" href="#experience">
@@ -390,6 +512,15 @@ function PortfolioSite() {
           </footer>
         </section>
       </main>
+
+      <a
+        className="floating-booking"
+        href={`mailto:${profile.contact.email}?subject=${encodeURIComponent('Booking request')}`}
+        aria-label="Request a booking by email"
+      >
+        <CalendarDays size={17} aria-hidden="true" />
+        <span>Bookings</span>
+      </a>
     </div>
   );
 }
